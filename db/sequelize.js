@@ -2,15 +2,13 @@
 
 const { Sequelize } = require('sequelize');
 
-// Ensure you use the exact DB name, user, and password
 const sequelize = new Sequelize(
-  'event_ticketing_db',    // DB name
-  'event_user',            // user
-  'event_pass',            // password
+  process.env.DB_NAME,
+  process.env.DB_USER,
+  process.env.DB_PASS,
   {
-    host: 'localhost',
-    dialect: 'postgres',
-    logging: false
+    host: process.env.DB_HOST,
+    dialect: 'postgres'
   }
 );
 
