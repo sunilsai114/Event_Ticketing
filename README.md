@@ -36,6 +36,7 @@ A robust backend service for managing event discovery and ticket procurement, bu
     ```bash
     node --env-file=.env index.js
     ```
+    `npm run dev` does the same and restarts on changes.
 
 ## 📂 Project Structure
 * `db/`: Database connection and configuration.
