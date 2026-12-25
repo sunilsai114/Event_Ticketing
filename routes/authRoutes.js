@@ -7,15 +7,16 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user'); // Import your User model
 
-// In a production app, store your secret key in an environment variable
-const JWT_SECRET = 'MY_SUPER_SECRET_KEY';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET is not set. Add it to your .env file.');
+}
 
 //////////////////////////////////////
 // USER REGISTRATION: POST /auth/register
 //////////////////////////////////////
 router.post('/register', async (req, res) => {
   try {
-    console.log('Registration request body:', req.body);
     const { email, password } = req.body;
 
     if (!email || !password) {

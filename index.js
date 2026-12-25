@@ -1,5 +1,8 @@
 // index.js
 
+// Load variables from .env before anything reads them
+require('dotenv').config();
+
 // 1. Import Express
 const express = require('express');
 
