@@ -23,4 +23,5 @@ The allowed and blocked commands are also set in `.claude/settings.json`.
   the well-known package, not a look-alike name.
 - Don't delete files outside the change you were asked to make, and don't
   deploy or publish anything.
-- Keep `npm audit --audit-level=high` passing, since CI runs it on every pull request.
+- Keep `npm audit --audit-level=moderate` passing, since CI runs it on every pull request
+  together with a smoke test that registers and logs in against Postgres.

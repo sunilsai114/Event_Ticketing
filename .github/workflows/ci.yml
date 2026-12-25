@@ -5,32 +5,70 @@ on:
   push:
     branches: [main]
 
-# Read-only token: this workflow never needs to write to the repo.
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  checks:
+  smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: tickets
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: tickets
+      DB_USER: postgres
+      DB_PASS: ci-only
+      JWT_SECRET: ci-only-secret-that-protects-nothing-real
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # No tests yet: start the app, then register and log in once
+      - name: Smoke test
+        run: |
+          node index.js > app.log 2>&1 &
+          trap 'cat app.log; kill $! || true' EXIT
+          for i in $(seq 30); do
+            grep -q 'Database synced' app.log && break
+            sleep 1
+          done
+          grep -q 'Database synced' app.log
+          body='{"email":"ci@example.com","password":"ci-only-password"}'
+          for action in register login; do
+            curl --fail-with-body -sS -o /dev/null -H 'Content-Type: application/json' -d "$body" "http://localhost:3000/auth/$action"
+          done
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0 # the secret scan reads the commits in the push or PR
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check every JavaScript file parses
-        run: git ls-files '*.js' | xargs -n1 node --check
-
-      - name: Audit dependencies for high and critical issues
-        run: npm audit --audit-level=high
-
+      - run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
       - name: Scan for committed secrets
         uses: gitleaks/gitleaks-action@v2
         env:
