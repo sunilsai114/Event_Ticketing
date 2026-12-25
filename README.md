@@ -16,8 +16,8 @@ A robust backend service for managing event discovery and ticket procurement, bu
 ## 🚀 Getting Started
 
 ### Prerequisites
-* Node.js (v14+ recommended)
-* NPM (v6+)
+* Node.js 18 or later
+* npm 8 or later
 
 ### Installation
 1.  **Clone the repository**:
