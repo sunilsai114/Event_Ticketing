@@ -54,3 +54,22 @@ jobs:
           for action in register login; do
             curl --fail-with-body -sS -o /dev/null -H 'Content-Type: application/json' -d "$body" "http://localhost:3000/auth/$action"
           done
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the secret scan reads the commits in the push or PR
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+      - name: Scan for committed secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
