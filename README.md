@@ -16,19 +16,22 @@ A robust backend service for managing event discovery and ticket procurement, bu
 ## 🚀 Getting Started
 
 ### Prerequisites
-* Node.js (v14+ recommended)
+* Node.js (v16+)
 * NPM (v6+)
+* PostgreSQL
 
 ### Installation
 1.  **Clone the repository**:
     ```bash
-    git clone [https://github.com/sunilsai114/Event_Ticketing.git](https://github.com/sunilsai114/Event_Ticketing.git)
+    git clone https://github.com/sunilsai114/Event_Ticketing.git
+    cd Event_Ticketing
     ```
 2.  **Install dependencies**:
     ```bash
     npm install
     ```
-3.  **Start the server**:
+3.  **Configure the environment**: copy `.env.example` to `.env` and set `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_HOST` and `JWT_SECRET` (a long random value). Run the server from the project folder.
+4.  **Start the server**:
     ```bash
     node index.js
     ```

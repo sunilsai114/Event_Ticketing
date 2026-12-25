@@ -26,7 +26,7 @@ app.use(express.json());
 //let's sync our models once the app starts
 (async () => {
   try {
-    await sequelize.sync({alter: true});
+    await sequelize.sync();
     console.log('Database synced');
   } catch (error) {
     console.error('Error syncing database:', error);

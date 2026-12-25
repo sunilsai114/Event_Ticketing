@@ -19,7 +19,7 @@ router.post('/register', async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
@@ -49,8 +49,8 @@ router.post('/register', async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error('Error in /register:', error);
-    res.status(500).json({ error });
+    console.error('Error in /register:', error.name, error.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -60,6 +60,10 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
 
     const user = await User.findOne({ where: { email } });
     if (!user) {
@@ -81,8 +85,8 @@ router.post('/login', async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error('Error in /login:', error);
-    res.status(500).json({ error });
+    console.error('Error in /login:', error.name, error.message);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
