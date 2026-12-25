@@ -7,18 +7,23 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user'); // Import your User model
 
-// In a production app, store your secret key in an environment variable
-const JWT_SECRET = 'MY_SUPER_SECRET_KEY';
+// Signing key for tokens. Refuse to start without a real one.
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error('Set JWT_SECRET to a random string of at least 32 characters.');
+}
+
+// Anything but a string would change the meaning of the database query
+const isText = (value) => typeof value === 'string' && value.length > 0;
 
 //////////////////////////////////////
 // USER REGISTRATION: POST /auth/register
 //////////////////////////////////////
 router.post('/register', async (req, res) => {
   try {
-    console.log('Registration request body:', req.body);
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (!isText(email) || !isText(password)) {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
@@ -48,8 +53,8 @@ router.post('/register', async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error('Error in /register:', error);
-    res.status(500).json({ error });
+    console.error('Error in /register:', error.message);
+    res.status(500).json({ error: 'Registration failed.' });
   }
 });
 
@@ -58,7 +63,11 @@ router.post('/register', async (req, res) => {
 //////////////////////////////////////
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+
+    if (!isText(email) || !isText(password)) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
 
     const user = await User.findOne({ where: { email } });
     if (!user) {
@@ -80,8 +89,8 @@ router.post('/login', async (req, res) => {
       token,
     });
   } catch (error) {
-    console.error('Error in /login:', error);
-    res.status(500).json({ error });
+    console.error('Error in /login:', error.message);
+    res.status(500).json({ error: 'Login failed.' });
   }
 });
 

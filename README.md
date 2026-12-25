@@ -28,10 +28,15 @@ A robust backend service for managing event discovery and ticket procurement, bu
     ```bash
     npm install
     ```
-3.  **Start the server**:
+3.  **Configure**: copy `.env.example` to `.env` and fill in the values. You need a running PostgreSQL database, and a `JWT_SECRET` of at least 32 characters, for example from:
     ```bash
-    node index.js
+    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
     ```
+4.  **Start the server** (Node 20.6+ reads the file with `--env-file`):
+    ```bash
+    node --env-file=.env index.js
+    ```
+    `npm run dev` does the same and restarts on changes.
 
 ## 📂 Project Structure
 * `db/`: Database connection and configuration.
